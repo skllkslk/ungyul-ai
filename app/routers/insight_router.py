@@ -1,16 +1,15 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from app.core.security import verify_internal_api_key
+from app.models.insight import WeeklyInsightRequest, WeeklyInsightResponse
+from app.services.insight_service import generate_weekly_insight
 
-router = APIRouter(prefix="/ai/insights", tags=["insights"])
+router = APIRouter(
+    prefix="/ai/insights",
+    tags=["insights"],
+    dependencies=[Depends(verify_internal_api_key)],
+)
 
-@router.post("/weekly/generate")
-def generate_weekly_insight():
-    return {
-        "title": "이번 주 운결 흐름",
-        "summary": "이번 주는 회복과 정리가 중요한 흐름입니다.",
-        "interpretation": "기록을 보면 피로와 집중 저하가 반복되고 있습니다.",
-        "actionSuggestions": [
-            "목표를 줄이기",
-            "수면 패턴 점검하기",
-            "하루 1개 완료하기"
-        ]
-    }
+
+@router.post("/weekly/generate", response_model=WeeklyInsightResponse)
+def generate_weekly(req: WeeklyInsightRequest):
+    return generate_weekly_insight(req)
